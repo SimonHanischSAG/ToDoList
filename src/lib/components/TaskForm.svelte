@@ -33,7 +33,7 @@
 	let title       = $state(t?.title       ?? '');
 	let description = $state(t?.description ?? '');
 	let comments    = $state(t?.comments    ?? '');
-	let priority    = $state(/** @type {import('$lib/model/task.js').TaskPriority} */ (t?.priority ?? 'normal'));
+	let priority    = $state(/** @type {import('$lib/model/task.js').TaskPriority} */ (t?.priority ?? 'critical'));
 	let area        = $state(t?.area        ?? tasks.activeArea ?? '');
 	let topic       = $state(t?.topic       ?? '');
 	let dueDate     = $state(t?.dueDate     ?? '');
@@ -164,6 +164,19 @@
 	}
 	let markAsDone = $state(false);
 
+	/** Order: critical > high > medium-high > normal > low > verylow > someday */
+	const PRIORITY_ORDER = ['critical', 'high', 'medium-high', 'normal', 'low', 'verylow', 'someday'];
+
+	function raisePriority() {
+		const idx = PRIORITY_ORDER.indexOf(priority);
+		if (idx > 0) priority = /** @type {any} */ (PRIORITY_ORDER[idx - 1]);
+	}
+
+	function lowerPriority() {
+		const idx = PRIORITY_ORDER.indexOf(priority);
+		if (idx < PRIORITY_ORDER.length - 1) priority = /** @type {any} */ (PRIORITY_ORDER[idx + 1]);
+	}
+
 	/** Gibt true zurück, wenn der Nutzer etwas geändert hat */
 	function isDirty() {
 		if (!isEdit) {
@@ -172,7 +185,7 @@
 				title.trim() !== '' ||
 				description.trim() !== '' ||
 				comments.trim() !== '' ||
-				priority !== 'normal' ||
+				priority !== 'critical' ||
 				area.trim() !== (tasks.activeArea ?? '') ||
 				topic.trim() !== '' ||
 				dueDate !== '' ||
@@ -379,20 +392,38 @@
 				<div class="grid grid-cols-2 gap-3">
 					<div>
 						<label class="block text-xs font-semibold text-ibm-text-muted mb-1" for="task-prio">Priority</label>
-						<select
-							id="task-prio"
-							bind:value={priority}
-							tabindex="4"
-							class="w-full border border-ibm-gray-dark rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ibm-blue bg-white"
-						>
-							<option value="critical">🔴 Critical</option>
-							<option value="high">🟠 High</option>
-							<option value="medium-high">🟡 Medium-High</option>
-							<option value="normal">🔵 Normal</option>
-							<option value="low">🟢 Low</option>
-							<option value="verylow">⚪ Very Low</option>
-							<option value="someday">🩶 Someday</option>
-						</select>
+						<div class="flex items-center gap-1">
+							<select
+								id="task-prio"
+								bind:value={priority}
+								tabindex="4"
+								class="flex-1 min-w-0 border border-ibm-gray-dark rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ibm-blue bg-white"
+							>
+								<option value="critical">🔴 Critical</option>
+								<option value="high">🟠 High</option>
+								<option value="medium-high">🟡 Medium-High</option>
+								<option value="normal">🔵 Normal</option>
+								<option value="low">🟢 Low</option>
+								<option value="verylow">⚪ Very Low</option>
+								<option value="someday">🩶 Someday</option>
+							</select>
+							<button
+								type="button"
+								tabindex="-1"
+								onclick={raisePriority}
+								disabled={priority === 'critical'}
+								class="text-red-500 hover:text-red-700 disabled:opacity-25 leading-none text-xl px-0.5"
+								title="Increase priority"
+							>&#8679;</button>
+							<button
+								type="button"
+								tabindex="-1"
+								onclick={lowerPriority}
+								disabled={priority === 'someday'}
+								class="text-green-500 hover:text-green-700 disabled:opacity-25 leading-none text-xl px-0.5"
+								title="Decrease priority"
+							>&#8681;</button>
+						</div>
 					</div>
 					<div class="relative">
 						<label class="block text-xs font-semibold text-ibm-text-muted mb-1" for="task-area">Area</label>
