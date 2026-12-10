@@ -439,7 +439,7 @@
 								class="w-full border border-ibm-gray-dark rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ibm-blue"
 							/>
 							{#if areaSuggestions.length > 0}
-									<ul bind:this={areaListEl} class="absolute z-50 left-0 right-0 mt-0.5 bg-white border border-ibm-gray-dark rounded-md shadow-md max-h-40 overflow-y-auto text-sm">
+									<ul bind:this={areaListEl} class="absolute z-50 left-0 right-0 mt-0.5 bg-white border border-ibm-gray-dark rounded-md shadow-md max-h-96 overflow-y-auto text-sm">
 									{#each areaSuggestions as suggestion, i}
 										<li>
 											<button
